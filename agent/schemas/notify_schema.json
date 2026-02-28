@@ -1,0 +1,75 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Notification Actions",
+    "version": "1.0.0",
+    "description": "Send remediation proposal notifications via email and Microsoft Teams."
+  },
+  "paths": {
+    "/send_notification": {
+      "post": {
+        "operationId": "send_notification",
+        "summary": "Send a remediation proposal notification via email and Microsoft Teams",
+        "description": "Sends an email via SNS and posts an Adaptive Card to Microsoft Teams with the Terraform plan summary and Approve/Reject buttons. Use this when remediation_mode is 'propose'.",
+        "parameters": [
+          {
+            "name": "alarm_name",
+            "in": "query",
+            "description": "Name of the CloudWatch alarm that triggered this remediation",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "plan_summary",
+            "in": "query",
+            "description": "Human-readable summary of the Terraform plan changes",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "approve_url",
+            "in": "query",
+            "description": "URL to approve the remediation",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "reject_url",
+            "in": "query",
+            "description": "URL to reject the remediation",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "approval_token",
+            "in": "query",
+            "description": "The approval token associated with the plan",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Notification delivery results",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/NotificationResult" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "NotificationResult": {
+        "type": "object",
+        "properties": {
+          "email": { "type": "string", "description": "Email delivery status" },
+          "teams": { "type": "string", "description": "Teams delivery status" }
+        }
+      }
+    }
+  }
+}

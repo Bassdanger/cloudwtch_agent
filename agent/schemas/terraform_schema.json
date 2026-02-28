@@ -1,0 +1,106 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Terraform Actions",
+    "version": "1.0.0",
+    "description": "Terraform operations for planning and applying infrastructure remediations."
+  },
+  "paths": {
+    "/terraform_plan": {
+      "get": {
+        "operationId": "terraform_plan",
+        "summary": "Run terraform plan against the remediation infrastructure code",
+        "description": "Downloads the Terraform source from S3, runs terraform init and plan, stores the plan in DynamoDB with an approval token, and returns the plan output along with approve/reject URLs. Always run this before terraform_apply.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Plan output and approval details",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/PlanResult" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/terraform_apply": {
+      "post": {
+        "operationId": "terraform_apply",
+        "summary": "Apply a previously generated Terraform plan",
+        "description": "Applies a Terraform plan. If an approval_token is provided, it looks up the existing plan from DynamoDB; otherwise it runs a fresh init and apply. Only use this in auto mode or after explicit human approval.",
+        "parameters": [
+          {
+            "name": "approval_token",
+            "in": "query",
+            "description": "The approval token from a previous terraform_plan call. If provided, applies that specific plan.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Apply output",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/ApplyResult" }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/terraform_show_state": {
+      "get": {
+        "operationId": "terraform_show_state",
+        "summary": "Show Terraform state for a resource or list all resources",
+        "description": "If resource_address is provided, shows the detailed state for that resource. Otherwise, lists all resources in the Terraform state. Useful for understanding what Terraform is currently managing.",
+        "parameters": [
+          {
+            "name": "resource_address",
+            "in": "query",
+            "description": "Terraform resource address to inspect (e.g., aws_instance.web). If omitted, lists all resources.",
+            "required": false,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "State output",
+            "content": {
+              "application/json": {
+                "schema": { "$ref": "#/components/schemas/StateResult" }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "PlanResult": {
+        "type": "object",
+        "properties": {
+          "plan_output": { "type": "string", "description": "Human-readable Terraform plan output" },
+          "approval_token": { "type": "string", "description": "Token to use for approval or apply" },
+          "approve_url": { "type": "string", "description": "URL to approve the plan" },
+          "reject_url": { "type": "string", "description": "URL to reject the plan" },
+          "remediation_mode": { "type": "string", "description": "Current mode: propose or auto" }
+        }
+      },
+      "ApplyResult": {
+        "type": "object",
+        "properties": {
+          "apply_output": { "type": "string", "description": "Terraform apply output" }
+        }
+      },
+      "StateResult": {
+        "type": "object",
+        "properties": {
+          "state_output": { "type": "string", "description": "Terraform state output" }
+        }
+      }
+    }
+  }
+}

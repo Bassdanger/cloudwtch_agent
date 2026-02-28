@@ -1,0 +1,235 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "CloudWatch Actions",
+    "version": "1.0.0",
+    "description": "Read-only CloudWatch operations for gathering alarm and metric context."
+  },
+  "paths": {
+    "/describe_alarms": {
+      "get": {
+        "operationId": "describe_alarms",
+        "summary": "Describe CloudWatch alarms by name, prefix, or state",
+        "description": "Returns detailed information about CloudWatch metric alarms and composite alarms. You can filter by specific alarm names, a name prefix, or current state.",
+        "parameters": [
+          {
+            "name": "alarm_names",
+            "in": "query",
+            "description": "Comma-separated list of alarm names to describe",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "state_value",
+            "in": "query",
+            "description": "Filter by alarm state: ALARM, OK, or INSUFFICIENT_DATA",
+            "required": false,
+            "schema": { "type": "string", "enum": ["ALARM", "OK", "INSUFFICIENT_DATA"] }
+          },
+          {
+            "name": "alarm_name_prefix",
+            "in": "query",
+            "description": "Filter alarms by name prefix",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "max_records",
+            "in": "query",
+            "description": "Maximum number of alarms to return (default 10)",
+            "required": false,
+            "schema": { "type": "integer", "default": 10 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of alarm details",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Alarm" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/get_metric_statistics": {
+      "get": {
+        "operationId": "get_metric_statistics",
+        "summary": "Get metric statistics for a CloudWatch metric",
+        "description": "Retrieves time-series data points for a specified metric with optional dimension filtering. Useful for understanding the trend leading up to an alarm.",
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "query",
+            "description": "CloudWatch namespace (e.g., AWS/EC2, AWS/RDS)",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "metric_name",
+            "in": "query",
+            "description": "Name of the metric (e.g., CPUUtilization)",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "dimensions",
+            "in": "query",
+            "description": "JSON array of dimensions, e.g. [{\"Name\":\"InstanceId\",\"Value\":\"i-abc123\"}]",
+            "required": false,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "statistics",
+            "in": "query",
+            "description": "Comma-separated statistics: Average, Sum, Minimum, Maximum, SampleCount",
+            "required": false,
+            "schema": { "type": "string", "default": "Average" }
+          },
+          {
+            "name": "hours_back",
+            "in": "query",
+            "description": "Number of hours of data to retrieve (default 1)",
+            "required": false,
+            "schema": { "type": "integer", "default": 1 }
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "description": "Aggregation period in seconds (default 300)",
+            "required": false,
+            "schema": { "type": "integer", "default": 300 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Metric data points sorted by timestamp",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Datapoint" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/describe_alarm_history": {
+      "get": {
+        "operationId": "describe_alarm_history",
+        "summary": "Get state-change history for a CloudWatch alarm",
+        "description": "Returns recent history items for a specific alarm, useful for determining if an alarm is flapping or has been in alarm state previously.",
+        "parameters": [
+          {
+            "name": "alarm_name",
+            "in": "query",
+            "description": "Name of the alarm to get history for",
+            "required": true,
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "history_item_type",
+            "in": "query",
+            "description": "Type of history item: StateUpdate, Action, or ConfigurationUpdate",
+            "required": false,
+            "schema": { "type": "string", "default": "StateUpdate" }
+          },
+          {
+            "name": "hours_back",
+            "in": "query",
+            "description": "Number of hours of history to retrieve (default 24)",
+            "required": false,
+            "schema": { "type": "integer", "default": 24 }
+          },
+          {
+            "name": "max_records",
+            "in": "query",
+            "description": "Maximum number of history items to return (default 10)",
+            "required": false,
+            "schema": { "type": "integer", "default": 10 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Alarm history items",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/HistoryItem" }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/list_alarms_in_alarm_state": {
+      "get": {
+        "operationId": "list_alarms_in_alarm_state",
+        "summary": "List all CloudWatch alarms currently in ALARM state",
+        "description": "Returns all alarms that are currently in ALARM state. Useful for getting broader context about what else may be affected.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "List of alarms in ALARM state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": { "$ref": "#/components/schemas/Alarm" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Alarm": {
+        "type": "object",
+        "properties": {
+          "alarm_name": { "type": "string" },
+          "alarm_arn": { "type": "string" },
+          "state_value": { "type": "string" },
+          "state_reason": { "type": "string" },
+          "metric_name": { "type": "string" },
+          "namespace": { "type": "string" },
+          "dimensions": { "type": "array", "items": { "type": "object" } },
+          "threshold": { "type": "number" },
+          "comparison_operator": { "type": "string" },
+          "evaluation_periods": { "type": "integer" },
+          "period": { "type": "integer" },
+          "statistic": { "type": "string" }
+        }
+      },
+      "Datapoint": {
+        "type": "object",
+        "properties": {
+          "timestamp": { "type": "string" },
+          "Average": { "type": "number" },
+          "Sum": { "type": "number" },
+          "Minimum": { "type": "number" },
+          "Maximum": { "type": "number" },
+          "SampleCount": { "type": "number" }
+        }
+      },
+      "HistoryItem": {
+        "type": "object",
+        "properties": {
+          "timestamp": { "type": "string" },
+          "type": { "type": "string" },
+          "summary": { "type": "string" }
+        }
+      }
+    }
+  }
+}

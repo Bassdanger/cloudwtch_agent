@@ -1,0 +1,28 @@
+# ──────────────────────────────────────────────────────────────
+# Required
+# ──────────────────────────────────────────────────────────────
+
+notification_email      = "ops-team@example.com"
+terraform_source_bucket = "my-org-cloudwtch-tf-source"
+
+# ──────────────────────────────────────────────────────────────
+# Optional — uncomment and adjust as needed
+# ──────────────────────────────────────────────────────────────
+
+# aws_region       = "us-east-1"
+# project_name     = "cloudwtch-agent"
+# remediation_mode = "propose"            # "propose" or "auto"
+
+# Microsoft Teams Incoming Webhook URL (leave blank to skip Teams notifications)
+# teams_webhook_url = "https://outlook.office.com/webhook/..."
+
+# How long approval links stay valid (seconds)
+# approval_ttl_seconds = 3600
+
+# Bedrock model — use the us. cross-region inference profile (bare model IDs only support INFERENCE_PROFILE)
+# bedrock_model_id = "us.anthropic.claude-3-5-sonnet-20241022-v2:0"
+
+# Lambda settings
+# lambda_runtime           = "python3.12"
+# lambda_timeout           = 120
+# terraform_lambda_timeout = 300
